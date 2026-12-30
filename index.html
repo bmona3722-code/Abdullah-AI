@@ -136,3 +136,84 @@ function sendPhoto() {
 </script>
 </body>
 </html>
+async function getReply(question) {
+  const q = question.trim().toLowerCase();
+
+  if (q.includes("عامل إيه") || q.includes("عامل ايه") ||
+      q.includes("أخبارك") || q.includes("اخبارك")) {
+    return "الحمد لله، أنت عامل إيه؟ 😊";
+  }
+
+  if (q.includes("اسمك")) {
+    return "أنا عبدالله AI 🤖";
+  }
+
+  if (q.includes("الجو") || q.includes("الطقس") ||
+      q.includes("درجة الحرارة")) {
+    return await getWeather();
+  }
+
+  return "أنا عبدالله AI، ولسه بنضيف لي إمكانيات جديدة.";
+}
+
+async function getWeather() {
+  try {
+    const position = await new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject);
+    });
+
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`;
+
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Weather error");
+
+    const data = await response.json();
+    const w = data.current;
+
+    const descriptions = {
+      0: "الجو صافي",
+      1: "الجو غالبًا صافي",
+      2: "فيه سحب خفيفة",
+      3: "الجو غائم",
+      45: "فيه شبورة",
+      48: "فيه شبورة",
+      51: "رذاذ خفيف",
+      61: "فيه أمطار خفيفة",
+      63: "فيه أمطار",
+      65: "أمطار غزيرة",
+      80: "زخات مطر",
+      95: "عواصف رعدية"
+    };
+
+    const weather = descriptions[w.weather_code] || "حالة جو متغيرة";
+
+    return `حالة الجو عندك الآن:
+${weather}.
+درجة الحرارة: ${w.temperature_2m} درجة.
+المحسوسة: ${w.apparent_temperature} درجة.
+الرطوبة: ${w.relative_humidity_2m}%.
+سرعة الرياح: ${w.wind_speed_10m} كم/ساعة.`;
+
+  } catch (error) {
+    return "مش قادر أوصل للطقس. اسمح للموقع باستخدام موقعك وجرب تاني.";
+  }
+}
+
+async function sendMessage() {
+  const input = document.getElementById("message");
+  const question = input.value.trim();
+  if (!question) return;
+
+  addMessage(question, "user");
+  input.value = "";
+
+  addMessage("ثواني بفكر... ⏳", "bot");
+
+  const reply = await getReply(question);
+
+  const messages = chat.querySelectorAll(".bot");
+  messages[messages.length - 1].textContent = reply;
+}

@@ -1,1 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عبدالله AI</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #101827;
+  color: white;
+  text-align: center;
+}
+.app {
+  max-width: 600px;
+  margin: 25px auto;
+  padding: 15px;
+}
+h1 { color: #38bdf8; }
+#chat {
+  background: #1e293b;
+  border-radius: 15px;
+  padding: 15px;
+  min-height: 300px;
+  text-align: right;
+}
+.message {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.user { background: #075985; }
+.bot { background: #334155; }
+input, button {
+  padding: 13px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 16px;
+}
+input { width: 65%; }
+button {
+  background: #0ea5e9;
+  color: white;
+  cursor: pointer;
+}
+#photo { width: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🤖 عبدالله AI</h1>
+<p>مساعدك الذكي</p>
 
+<div id="chat">
+<div class="message bot">
+أهلاً بيك! أنا عبدالله AI 😊
+</div>
+</div>
+
+<input id="message" placeholder="اكتب سؤالك هنا..."
+onkeydown="if(event.key==='Enter') sendMessage()">
+<button onclick="sendMessage()">إرسال</button>
+
+<p>أو اختار صورة سؤال:</p>
+<input id="photo" type="file" accept="image/*">
+<button onclick="sendPhoto()">إرسال الصورة</button>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function getReply(question) {
+  const q = question.trim().toLowerCase();
+
+  if (q.includes("عامل ايه") || q.includes("عامل إيه") ||
+      q.includes("اخبارك") || q.includes("أخبارك")) {
+    return "الحمد لله، أنت عامل إيه؟ 😊";
+  }
+
+  if (q.includes("اسمك")) {
+    return "أنا عبدالله AI، مساعدك الذكي 🤖";
+  }
+
+  if (q.includes("السلام عليكم")) {
+    return "وعليكم السلام ورحمة الله وبركاته ❤️";
+  }
+
+  if (q.includes("شكرا") || q.includes("شكراً")) {
+    return "العفو! أنا موجود للمساعدة 😊";
+  }
+
+  if (q.startsWith("ابحث عن") || q.startsWith("ابحث في جوجل عن")) {
+    const search = question.replace(/ابحث في جوجل عن|ابحث عن/i, "").trim();
+    window.open("https://www.google.com/search?q=" +
+      encodeURIComponent(search), "_blank");
+    return "فتحت لك نتائج البحث على جوجل.";
+  }
+
+  return "أنا عبدالله AI، ولسه بنجهز توصيلي بالذكاء الاصطناعي الحقيقي عشان أقدر أجاوب على كل أسئلتك.";
+}
+
+function sendMessage() {
+  const input = document.getElementById("message");
+  const question = input.value.trim();
+  if (!question) return;
+
+  addMessage(question, "user");
+  input.value = "";
+
+  setTimeout(() => {
+    addMessage(getReply(question), "bot");
+  }, 400);
+}
+
+function sendPhoto() {
+  const file = document.getElementById("photo").files[0];
+  if (!file) {
+    addMessage("اختار صورة الأول.", "bot");
+    return;
+  }
+
+  addMessage("وصلتني الصورة، لكن قراءة الصور وحل المسائل محتاجين توصيل الذكاء الاصطناعي الحقيقي.", "bot");
+}
+</script>
+</body>
+</html>
